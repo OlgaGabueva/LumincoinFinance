@@ -1,26 +1,24 @@
 import {CustomHttp} from "../tokens/custom-http";
 import {Auth} from "../tokens/auth";
 import config from "../tokens/config";
+import {Field} from "../types/field.type";
 
 
-export class Login {
+class Login {
     readonly page: string ;
-    readonly agreeElement: HTMLElement | null ;
-    readonly buttonElement: HTMLElement|null;
-    private fields : ({ valid: boolean; regex: RegExp; name: string; id: string; element: HTMLElement | null } )[] ;
+    readonly agreeElement: HTMLInputElement| null = document.getElementById('flexCheckDefault') as HTMLInputElement ;
+    readonly buttonElement: HTMLElement|null = document.getElementById('button');
+    private fields : Field[]= [] ;
 
-    constructor(page) {
+    constructor(page:string) {
 
 
         this.page = page;
-        this.agreeElement = null;
-        this.buttonElement = null;
 
         const accessToken: string |null = localStorage.getItem(Auth.accessTokenKey);
         if ( accessToken) {
             location.href = '#/main';
             return;
-
         }
 
         this.fields = [
@@ -46,7 +44,7 @@ export class Login {
                     name: 'name',
                     id: 'name',
                     element: null,
-                    regex: /^([А-ЯA-Z]|[А-ЯA-Z][\x27а-яa-z]{1,}|[А-ЯA-Z][\x27а-яa-z]{1,}\-([А-ЯA-Z][\x27а-яa-z]{1,}|(оглы)|(кызы)))\040[А-ЯA-Z][\x27а-яa-z]{1,}(\040[А-ЯA-Z][\x27а-яa-z]{1,})?$/,
+                    regex: /^([А-ЯA-Z]|[А-ЯA-Z][\x27а-яa-z]{1,}|[А-ЯA-Z][\x27а-яa-z]{1,}\-([А-ЯA-Z][\x27а-яa-z]{1,}|(оглы)|(кызы)))\x20[А-ЯA-Z][\x27а-яa-z]{1,}(\x20[А-ЯA-Z][\x27а-яa-z]{1,})?$/,
                     valid: false,
                 },
                 {
@@ -59,21 +57,17 @@ export class Login {
             )
         }
 
-
-
-        const that: this | any = this;
+        const that: this = this;
         this.fields.forEach( item => {
             item.element = document.getElementById(item.id);
             if (item.element) {
                 item.element.onchange = function ():void {
                     that.validateField.call(that, item, this);
-
                 }
             }
         });
 
         if (this.page === 'login') {
-            this.agreeElement = document.getElementById('flexCheckDefault');
             if (this.agreeElement) {
                 this.agreeElement.onchange = function ():void {
                     that.validateForm();
@@ -81,10 +75,10 @@ export class Login {
             }
         }
 
-        this.buttonElement = document.getElementById('button');
         if (this.buttonElement) {
             this.buttonElement.onclick = function (): void {
                 that.processForm();
+
             };
         }
 
@@ -95,7 +89,7 @@ export class Login {
 
 
 
-    private validateField (field,element): void {
+    validateField (field:Field, element:any): void {
         if (!element.value || !element.value.match(field.regex)) {
             element.style.borderColor = 'red';
             element.nextElementSibling.style.display='block';
@@ -105,32 +99,37 @@ export class Login {
             element.nextElementSibling.style.display='none';
             field.valid = true;
         }
+        console.log('поле валидное')
         this.validateForm();
     };
 
-    private validateForm () {
-        const validForm:boolean = this.fields.every(item => item.valid);
-        const isValid: boolean  =  this.agreeElement ? this.agreeElement.checked && validForm : validForm;
-            console.log(isValid);
-            if (isValid && this.buttonElement) {
-                this.buttonElement.removeAttribute('disabled')
-            } else {
-                if (this.buttonElement) {
-                    this.buttonElement.setAttribute('disabled', 'disabled')
-                }
-            }
-            return isValid;
+    validateForm (): boolean {
+        const validForm: boolean = this.fields.every(item => item.valid);
+        const isValid: boolean =  this.agreeElement ? this.agreeElement.checked && validForm : validForm;
+        console.log(isValid);
+        if (isValid) {
+            this.buttonElement?.removeAttribute('disabled')
+        } else {
+            this.buttonElement?.setAttribute('disabled', 'disabled')
+        }
+        return isValid;
     };
 
     async processForm () :Promise<void> {
         if (this.validateForm()) {
-            const email : string |undefined   = this.fields.find(item => item.name === 'email')?.element?.innerText;
-            const password : string |undefined = this.fields.find(item => item.name === 'password')?.element?.innerText;
+            console.log('process starting')
+            console.log(this.fields);
+
+            const email : string  = (this.fields.find(item => item.name === 'email')?.element as HTMLInputElement).value;
+            const password : string= (this.fields.find(item => item.name === 'password')?.element as HTMLInputElement).value;
+
+            console.log(email);
+            console.log(password);
 
 
 
             if (this.page === 'signup') {
-                const name : string | undefined =  this.fields.find(item => item.name === 'name')?.element?.innerText;
+                const name : string = ( this.fields.find(item => item.name === 'name')?.element as HTMLInputElement).value;
                 console.log(name);
                 console.log(email);
                 console.log(password);
@@ -181,4 +180,6 @@ export class Login {
 
 
 }
+
+export default Login
 

@@ -3,33 +3,26 @@ import {CustomHttp} from "../tokens/custom-http";
 import config from "../tokens/config";
 
 import {Chart} from "chart.js/auto";
+import {OperationResponseType} from "../types/operation-response.type";
 
 
 
 export class Main {
-    private arrayOfOperations;
-    private arrayOfExpense;
-    private arrayOfIncome;
-    private arrayOfIncomeSorted;
-    private arrayOfExpenseSorted;
+
+    private arrayOfOperations: OperationResponseType[] = [];
+    private arrayOfExpense: OperationResponseType[] = [];
+    private arrayOfIncome: OperationResponseType[] =[];
+    private arrayOfIncomeSorted:  {category: string, amount:number}[] =[];
+    private arrayOfExpenseSorted: {category: string, amount:number}[] =[];
     private myChart1 : any;
     private myChart2 : any;
-    private buttonElement: HTMLElement | null;
+    private buttonElement: HTMLElement|null = null;
+
+
     constructor() {
 
-
-        new Navigation();
-
-
-        this.arrayOfOperations = [];
-        this.arrayOfExpense = [];
-        this.arrayOfIncome = [];
-        this.arrayOfIncomeSorted = [];
-        this.arrayOfExpenseSorted = [];
-        this.myChart1;
-        this.myChart2;
-
-
+        new Navigation('');
+        
         this.getOperations('today');
         this.buttonsLogic();
 
@@ -38,7 +31,7 @@ export class Main {
     async getOperations(interval:string) {
         this.arrayOfOperations = [];
         try {
-            const result = await CustomHttp.request(config.host + '/operations?period=' + interval, 'GET');
+            const result: OperationResponseType[] = await CustomHttp.request(config.host + '/operations?period=' + interval, 'GET');
             if (result) {
                 this.arrayOfOperations = result;
                 this.prepareData();
@@ -116,8 +109,13 @@ export class Main {
 
         let place1: HTMLElement | null = document.getElementById('myChart1');
         let place2: HTMLElement | null = document.getElementById('myChart2');
-        this.printDiagram(this.arrayOfIncomeSorted, place1,1);
-        this.printDiagram(this.arrayOfExpenseSorted, place2,2);
+        if (place1) {
+            if (place2) {
+                this.printDiagram(this.arrayOfIncomeSorted, place1,1);
+                this.printDiagram(this.arrayOfExpenseSorted, place2,2);
+            }
+        }
+        
     }
 
     getRandomColor() {
@@ -130,16 +128,16 @@ export class Main {
     }
 
 
-    printDiagram(array, place, idChart) {
+    printDiagram(array : {category: string, amount:number}[], place: any, idChart: number): void {
 
-        let diagramLabels = [];
-        let diagramData = [];
-        let diagramColors = [];
+        let diagramLabels: string[] = [];
+        let diagramData: number[] = [];
+        let diagramColors: string[] = [];
 
         for (let i: number = 0; i < array.length; i++) {
             diagramLabels.push(array[i].category);
             diagramData.push(array[i].amount);
-            let color = this.getRandomColor();
+            let color: string = this.getRandomColor();
             diagramColors.push(color);
         }
 
@@ -196,51 +194,112 @@ export class Main {
         const that:this = this;
 
         this.buttonElement = document.getElementById('filterToday');
-        this.buttonElement.onclick = function () {
-            document.getElementById('filterToday').classList.add('active');
-            document.getElementById('filterWeek').classList.remove('active');
-            document.getElementById('filterMonth').classList.remove('active');
-            document.getElementById('filterYear').classList.remove('active');
-            document.getElementById('filterAll').classList.remove('active');
-            document.getElementById('filterInterval').classList.remove('active');
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                const filterToday :HTMLElement|null = document.getElementById('filterToday');
+                if (filterToday) {
+                    filterToday.classList.add('active');
+                }
+                const filterWeek :HTMLElement|null = document.getElementById('filterWeek');
+                if (filterWeek) {
+                    filterWeek.classList.remove('active');
+                }
+                const filterMonth :HTMLElement|null = document.getElementById('filterMonth');
+                if (filterMonth) {
+                    filterMonth.classList.remove('active');
+                }
+                const filterYear :HTMLElement|null = document.getElementById('filterYear');
+                if (filterYear) {
+                    filterYear.classList.remove('active');
+                }
+                const filterAll:HTMLElement|null = document.getElementById('filterAll');
+                if (filterAll) {
+                    filterAll.classList.remove('active');
+                }
+                const filterInterval :HTMLElement|null = document.getElementById('filterInterval');
+                if (filterInterval) {
+                    filterInterval.classList.remove('active');
+                }
 
-            that.myChart1.destroy();
-            that.myChart2.destroy();
+                that.myChart1.destroy();
+                that.myChart2.destroy();
 
-            let today: string |Date = new Date();
-            let dd:string = String(today.getDate()).padStart(2, '0');
-            let mm: string = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
-            let yyyy: number = today.getFullYear();
-            today = yyyy + '-' + mm + '-' + dd;
-            console.log(today);
+                let today: string |Date = new Date();
+                let dd:string = String(today.getDate()).padStart(2, '0');
+                let mm: string = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+                let yyyy: number = today.getFullYear();
+                today = yyyy + '-' + mm + '-' + dd;
+                console.log(today);
 
-            that.getOperations('interval&dateFrom=' + today + '&dateTo=' + today);
+                that.getOperations('interval&dateFrom=' + today + '&dateTo=' + today);
+            }
         }
+
 
         this.buttonElement = document.getElementById('filterWeek');
-        this.buttonElement.onclick = function () {
-            document.getElementById('filterToday').classList.remove('active');
-            document.getElementById('filterWeek').classList.add('active');
-            document.getElementById('filterMonth').classList.remove('active');
-            document.getElementById('filterYear').classList.remove('active');
-            document.getElementById('filterAll').classList.remove('active');
-            document.getElementById('filterInterval').classList.remove('active');
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                const filterToday :HTMLElement|null = document.getElementById('filterToday');
+                if (filterToday) {
+                    filterToday.classList.remove('active');
+                }
+                const filterWeek :HTMLElement|null = document.getElementById('filterWeek');
+                if (filterWeek) {
+                    filterWeek.classList.add('active');
+                }
+                const filterMonth :HTMLElement|null = document.getElementById('filterMonth');
+                if (filterMonth) {
+                    filterMonth.classList.remove('active');
+                }
+                const filterYear :HTMLElement|null = document.getElementById('filterYear');
+                if (filterYear) {
+                    filterYear.classList.remove('active');
+                }
+                const filterAll:HTMLElement|null = document.getElementById('filterAll');
+                if (filterAll) {
+                    filterAll.classList.remove('active');
+                }
+                const filterInterval :HTMLElement|null = document.getElementById('filterInterval');
+                if (filterInterval) {
+                    filterInterval.classList.remove('active');
+                }
 
-            that.myChart1.destroy();
-            that.myChart2.destroy();
+                that.myChart1.destroy();
+                that.myChart2.destroy();
 
-            that.getOperations('week');
+                that.getOperations('week');
+            }
         }
+
 
         this.buttonElement = document.getElementById('filterMonth');
         if (this.buttonElement) {
             this.buttonElement.onclick = function () {
-                document.getElementById('filterToday').classList.remove('active');
-                document.getElementById('filterWeek').classList.remove('active');
-                document.getElementById('filterMonth').classList.add('active');
-                document.getElementById('filterYear').classList.remove('active');
-                document.getElementById('filterAll').classList.remove('active');
-                document.getElementById('filterInterval').classList.remove('active');
+
+                const filterToday :HTMLElement|null = document.getElementById('filterToday');
+                if (filterToday) {
+                    filterToday.classList.remove('active');
+                }
+                const filterWeek :HTMLElement|null = document.getElementById('filterWeek');
+                if (filterWeek) {
+                    filterWeek.classList.remove('active');
+                }
+                const filterMonth :HTMLElement|null = document.getElementById('filterMonth');
+                if (filterMonth) {
+                    filterMonth.classList.add('active');
+                }
+                const filterYear :HTMLElement|null = document.getElementById('filterYear');
+                if (filterYear) {
+                    filterYear.classList.remove('active');
+                }
+                const filterAll:HTMLElement|null = document.getElementById('filterAll');
+                if (filterAll) {
+                    filterAll.classList.remove('active');
+                }
+                const filterInterval :HTMLElement|null = document.getElementById('filterInterval');
+                if (filterInterval) {
+                    filterInterval.classList.remove('active');
+                }
 
                 that.myChart1.destroy();
                 that.myChart2.destroy();
@@ -250,57 +309,127 @@ export class Main {
         }
 
         this.buttonElement = document.getElementById('filterYear');
-        this.buttonElement.onclick = function () {
-            document.getElementById('filterToday').classList.remove('active');
-            document.getElementById('filterWeek').classList.remove('active');
-            document.getElementById('filterMonth').classList.remove('active');
-            document.getElementById('filterYear').classList.add('active');
-            document.getElementById('filterAll').classList.remove('active');
-            document.getElementById('filterInterval').classList.remove('active');
-
-            that.myChart1.destroy();
-            that.myChart2.destroy();
-
-            that.getOperations('year');
-        }
-
-        this.buttonElement = document.getElementById('filterAll');
-        this.buttonElement.onclick = function () {
-            document.getElementById('filterToday').classList.remove('active');
-            document.getElementById('filterWeek').classList.remove('active');
-            document.getElementById('filterMonth').classList.remove('active');
-            document.getElementById('filterYear').classList.remove('active');
-            document.getElementById('filterAll').classList.add('active');
-            document.getElementById('filterInterval').classList.remove('active');
-
-            that.myChart1.destroy();
-            that.myChart2.destroy();
-
-            that.getOperations('all');
-        }
-
-        this.buttonElement = document.getElementById('filterInterval');
         if (this.buttonElement) {
             this.buttonElement.onclick = function () {
-                document.getElementById('filterToday').classList.remove('active');
-                document.getElementById('filterWeek').classList.remove('active');
-                document.getElementById('filterMonth').classList.remove('active');
-                document.getElementById('filterYear').classList.remove('active');
-                document.getElementById('filterAll').classList.remove('active');
-                document.getElementById('filterInterval').classList.add('active');
+                const filterToday: HTMLElement | null = document.getElementById('filterToday');
+                if (filterToday) {
+                    filterToday.classList.remove('active');
+                }
+                const filterWeek: HTMLElement | null = document.getElementById('filterWeek');
+                if (filterWeek) {
+                    filterWeek.classList.remove('active');
+                }
+                const filterMonth: HTMLElement | null = document.getElementById('filterMonth');
+                if (filterMonth) {
+                    filterMonth.classList.remove('active');
+                }
+                const filterYear: HTMLElement | null = document.getElementById('filterYear');
+                if (filterYear) {
+                    filterYear.classList.add('active');
+                }
+                const filterAll: HTMLElement | null = document.getElementById('filterAll');
+                if (filterAll) {
+                    filterAll.classList.remove('active');
+                }
+                const filterInterval: HTMLElement | null = document.getElementById('filterInterval');
+                if (filterInterval) {
+                    filterInterval.classList.remove('active');
+                }
 
                 that.myChart1.destroy();
                 that.myChart2.destroy();
 
-                let dateFrom: string = document.getElementById('IntervalDate1').innerText;
-                let dateTo: string = document.getElementById('IntervalDate2').innerText;
+                that.getOperations('year');
+            }
 
-                if ((dateFrom && dateTo) === '') {
-                    alert('Необходимо корректно ввести даты!')
+
+            this.buttonElement = document.getElementById('filterAll');
+            if (this.buttonElement) {
+                this.buttonElement.onclick = function () {
+                    const filterToday: HTMLElement | null = document.getElementById('filterToday');
+                    if (filterToday) {
+                        filterToday.classList.remove('active');
+                    }
+                    const filterWeek: HTMLElement | null = document.getElementById('filterWeek');
+                    if (filterWeek) {
+                        filterWeek.classList.remove('active');
+                    }
+                    const filterMonth: HTMLElement | null = document.getElementById('filterMonth');
+                    if (filterMonth) {
+                        filterMonth.classList.remove('active');
+                    }
+                    const filterYear: HTMLElement | null = document.getElementById('filterYear');
+                    if (filterYear) {
+                        filterYear.classList.remove('active');
+                    }
+                    const filterAll: HTMLElement | null = document.getElementById('filterAll');
+                    if (filterAll) {
+                        filterAll.classList.add('active');
+                    }
+                    const filterInterval: HTMLElement | null = document.getElementById('filterInterval');
+                    if (filterInterval) {
+                        filterInterval.classList.remove('active');
+                    }
+
+                    that.myChart1.destroy();
+                    that.myChart2.destroy();
+
+                    that.getOperations('all');
+                }
+            }
+
+
+            this.buttonElement = document.getElementById('filterInterval');
+            if (this.buttonElement) {
+                this.buttonElement.onclick = function () {
+
+                    const filterToday: HTMLElement | null = document.getElementById('filterToday');
+                    if (filterToday) {
+                        filterToday.classList.remove('active');
+                    }
+                    const filterWeek: HTMLElement | null = document.getElementById('filterWeek');
+                    if (filterWeek) {
+                        filterWeek.classList.remove('active');
+                    }
+                    const filterMonth: HTMLElement | null = document.getElementById('filterMonth');
+                    if (filterMonth) {
+                        filterMonth.classList.remove('active');
+                    }
+                    const filterYear: HTMLElement | null = document.getElementById('filterYear');
+                    if (filterYear) {
+                        filterYear.classList.remove('active');
+                    }
+                    const filterAll: HTMLElement | null = document.getElementById('filterAll');
+                    if (filterAll) {
+                        filterAll.classList.remove('active');
+                    }
+                    const filterInterval: HTMLElement | null = document.getElementById('filterInterval');
+                    if (filterInterval) {
+                        filterInterval.classList.add('active');
+                    }
+                    that.myChart1.destroy();
+                    that.myChart2.destroy();
+
+                    const IntervalDate1: HTMLElement | null = document.getElementById('IntervalDate1');
+                    const IntervalDate2: HTMLElement | null = document.getElementById('IntervalDate2');
+                    if (IntervalDate1) {
+                        if (IntervalDate2) {
+                            let dateFrom: string = (IntervalDate1 as HTMLInputElement).value;
+                            let dateTo: string = (IntervalDate2 as HTMLInputElement).value;
+
+                            if ((dateFrom && dateTo) === '') {
+                                alert('Необходимо корректно ввести даты!')
+                            }
+
+                            that.getOperations('interval&dateFrom=' + dateFrom + '&dateTo=' + dateTo);
+                        }
+
+                    }
                 }
 
-                that.getOperations('interval&dateFrom=' + dateFrom + '&dateTo=' + dateTo);
+
             }
+
         }
 
 

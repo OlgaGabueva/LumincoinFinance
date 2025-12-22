@@ -8,11 +8,12 @@ import {BalanceType} from "../types/balance-response.type";
 export class Navigation {
     readonly page:string;
     private menu_open:boolean;
-    private logoutElement: HTMLElement | null;
-    private buttonElement: HTMLElement | null;
+    readonly logoutElement: HTMLElement | null= null;
+    private buttonElement: HTMLElement | null = null;
 
 
-    constructor(page) {
+
+    constructor(page:string) {
 
 
         this.page = page;
@@ -25,17 +26,21 @@ export class Navigation {
 
         const userInfo:UserInfoType|null = Auth.getUserInfo();
         if (userInfo) {
-            document.getElementById('userName').innerText = userInfo.fullName;
-            console.log(userInfo.fullName );
+            const userName: HTMLElement| null = document.getElementById('userName');
+            if (userName) {
+                userName.innerText = userInfo.fullName;
+                console.log(userInfo.fullName );
+            }
         }
 
 
         this.logoutElement = document.getElementById('logout');
-        this.logoutElement.onclick = function ():void {
-            Auth.logout();
-            location.href = '#/index';
-        };
-
+        if (this.logoutElement) {
+            this.logoutElement.onclick = function ():void {
+                Auth.logout();
+                location.href = '#/index';
+            };
+        }
     }
 
     private navigationMenu(): void {
@@ -56,13 +61,26 @@ export class Navigation {
 
         if (this.page === 'income') {
             this.menuOpen();
-            document.getElementById('expensesButton').classList.remove('add-style3');
-            document.getElementById('incomesButton').classList.add('add-style2');
+            const expensesButton : HTMLElement| null = document.getElementById('expensesButton');
+            if (expensesButton) {
+                expensesButton.classList.remove('add-style3');
+            }
+            const incomesButton : HTMLElement| null = document.getElementById('incomesButton');
+            if (incomesButton) {
+                incomesButton.classList.add('add-style2');
+            }
+
         }
         if (this.page === 'expense') {
            this.menuOpen();
-           document.getElementById('incomesButton').classList.remove('add-style2');
-           document.getElementById('expensesButton').classList.add('add-style3');
+           const incomesButton : HTMLElement| null = document.getElementById('incomesButton');
+           if (incomesButton) {
+                incomesButton.classList.remove('add-style2');
+           }
+           const expensesButton : HTMLElement| null = document.getElementById('expensesButton');
+           if (expensesButton) {
+                expensesButton.classList.add('add-style3');
+           }
 
         }
 
@@ -98,21 +116,46 @@ export class Navigation {
 
 
 
-    private menuOpen () {
-        document.getElementById('categoriesButton').classList.remove('rounded');
-        document.getElementById('categoriesButton').classList.add('add-style1');
-        document.getElementById('down_menu').classList.remove('menu_close');
-        document.getElementById('additional-border').classList.add('additional-border');
-        document.getElementById('svg').classList.remove('rotate');
+    private menuOpen() : void {
+        const categoriesButton : HTMLElement | null = document.getElementById('categoriesButton');
+        if (categoriesButton) {
+            categoriesButton.classList.remove('rounded');
+            categoriesButton.classList.add('add-style1');
+        }
+        const downMenu : HTMLElement | null = document.getElementById('down_menu');
+        if (downMenu) {
+            downMenu.classList.remove('menu_close');
+        }
+        const edditionalBorder : HTMLElement | null = document.getElementById('edditional-border');
+        if (edditionalBorder) {
+            edditionalBorder.classList.add('additional-border');
+        }
+        const svg: HTMLElement | null = document.getElementById('svg');
+        if (svg) {
+            svg.classList.remove('rotate');
+        }
+
         this.menu_open = true;
     }
 
     private menuClose () {
-        document.getElementById('categoriesButton').classList.add('rounded');
-        document.getElementById('categoriesButton').classList.remove('add-style1');
-        document.getElementById('down_menu').classList.add('menu_close');
-        document.getElementById('additional-border').classList.remove('additional-border');
-        document.getElementById('svg').classList.add('rotate');
+        const categoriesButton : HTMLElement | null = document.getElementById('categoriesButton');
+        if (categoriesButton) {
+            categoriesButton.classList.add('rounded');
+            categoriesButton.classList.remove('add-style1');
+        }
+        const downMenu : HTMLElement | null = document.getElementById('down_menu');
+        if (downMenu) {
+            downMenu.classList.add('menu_close');
+        }
+        const edditionalBorder : HTMLElement | null = document.getElementById('edditional-border');
+        if (edditionalBorder) {
+            edditionalBorder.classList.remove('additional-border');
+        }
+        const svg: HTMLElement | null = document.getElementById('svg');
+        if (svg) {
+            svg.classList.add('rotate');
+        }
         this.menu_open = false;
     }
 
@@ -120,8 +163,12 @@ export class Navigation {
             try {
                 const result: BalanceType = await CustomHttp.request(config.host + '/balance','GET' );
                 if (result) {
-                    document.getElementById('balance').innerText = '' ;
-                    document.getElementById('balance').innerText = String((result.balance)) ;
+                    const balance: HTMLElement | null = document.getElementById('balance');
+                    if (balance) {
+                        balance.innerText = '' ;
+                        balance.innerText = String((result.balance)) ;
+                    }
+
                 }
             } catch (error) {
                 console.log(error);

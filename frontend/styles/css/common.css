@@ -44,7 +44,7 @@ body {
     width: 220px;
     border-right: 2px solid #D9D9D9;
     justify-content: space-between;
-    height: 90vh;
+    height: 100vh;
 }
 
 hr {
@@ -203,6 +203,10 @@ hr {
 .nowrap {
    white-space: unset;
 
+}
+
+.add-bottom{
+    margin-bottom: 2rem;
 }
 
 .dropdown:hover .dropdown-menu {

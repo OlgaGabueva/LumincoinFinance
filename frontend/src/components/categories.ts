@@ -1,8 +1,6 @@
 import {Navigation} from "./navigation";
 import {CustomHttp} from "../tokens/custom-http";
 import config from "../tokens/config";
-
-import {GetCategoriesResponseType} from "../types/getcategories-response.type";
 import {ErrorResponseType} from "../types/error-response.type";
 import {GetCategoryResponseType} from "../types/getcategory-response.type";
 
@@ -12,18 +10,17 @@ export class Categories {
     public page: string;
     private EditElement: number|  null = null;
     private DeleteElement: number | null = null;
-    private arrayOfBoxes:  GetCategoriesResponseType[] | null;
-    private rightPartBoxes: HTMLElement | null;
-    private buttonElement: HTMLElement | HTMLCollection | null;
+    private arrayOfBoxes:  GetCategoryResponseType[] | null;
+    private rightPartBoxes: HTMLElement | null = null;
+    private buttonElement: HTMLElement | HTMLCollection | null = null;
 
 
-    constructor(page) {
+    constructor(page:string) {
 
         this.page = page;
         console.log (this.page);
 
-        new Navigation(this.page);
-
+        new Navigation(this.page)
         this.arrayOfBoxes = [];
         this.getCategories();
 
@@ -33,7 +30,7 @@ export class Categories {
      private async getCategories(): Promise<void> {
         if (this.page === 'income') {
            try {
-                const result : GetCategoriesResponseType[] = await CustomHttp.request(config.host + '/categories/income','GET' );
+                const result : GetCategoryResponseType[] = await CustomHttp.request(config.host + '/categories/income','GET' );
                 if (result) {
                     this.arrayOfBoxes = result;
                     console.log(this.arrayOfBoxes);
@@ -47,7 +44,7 @@ export class Categories {
         }
         if (this.page === 'expense') {
             try {
-                const result : GetCategoriesResponseType[] = await CustomHttp.request(config.host + '/categories/expense','GET' );
+                const result : GetCategoryResponseType[] = await CustomHttp.request(config.host + '/categories/expense','GET' );
                 if (result) {
                     this.arrayOfBoxes = result;
                     console.log(this.arrayOfBoxes);
@@ -97,7 +94,10 @@ export class Categories {
             try {
                 const result: GetCategoryResponseType | ErrorResponseType  = await CustomHttp.request(config.host + '/categories/income/'+ idElement,'GET');
                 if ( (result as GetCategoryResponseType) ) {
-                    document.getElementById('edit-input').innerText = (result as GetCategoryResponseType).title;
+                    const editInput: HTMLElement| null = document.getElementById('edit-input');
+                    if (editInput) {
+                        editInput.innerText = (result as GetCategoryResponseType).title;
+                    }
                 }
             } catch (error) {
                 console.log(error);
@@ -107,15 +107,20 @@ export class Categories {
             try {
                 const result:  GetCategoryResponseType | ErrorResponseType  = await CustomHttp.request(config.host + '/categories/expense/'+ idElement,'GET');
                 if ( (result as GetCategoryResponseType)) {
-                    document.getElementById('edit-input').innerText = (result as GetCategoryResponseType).title;
+                    const editInput: HTMLElement| null = document.getElementById('edit-input');
+                    if (editInput) {
+                        editInput.innerText = (result as GetCategoryResponseType).title;
+                    }
                 }
             } catch (error) {
                 console.log(error);
             }
+
+
         }
     }
 
-    private async deleteCategory (DeleteElement) : Promise<void> {
+    private async deleteCategory (DeleteElement:number) : Promise<void> {
         if (this.page === 'income') {
             try {
                 const result: ErrorResponseType = await CustomHttp.request(config.host + '/categories/income/'+ DeleteElement,'DELETE');
@@ -252,31 +257,66 @@ export class Categories {
         //кнопка Плюс
 
         this.buttonElement = document.getElementById('plusButton');
-        this.buttonElement.onclick = function () {
-            document.getElementById('rightPartMainBox').className = 'none';
-            document.getElementById('createBox').className = 'grid';
-            document.getElementById('create-input').innerText = '';
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                const rightPartMainBox: HTMLElement| null =  document.getElementById('rightPartMainBox');
+                if (rightPartMainBox) {
+                    rightPartMainBox.className = 'none';
+                }
+                const createBox : HTMLElement| null =  document.getElementById('createBox');
+                if (createBox) {
+                    createBox.className = 'grid';
+                }
+                const createInput : HTMLElement| null =  document.getElementById('create-input');
+                if (createInput) {
+                    createInput.innerText = '';
+                }
+            }
         }
 
         // кнопка Плюс - Отмена
 
         this.buttonElement = document.getElementById('breakCreateButton');
-        this.buttonElement.onclick = function () {
-            document.getElementById('createBox').className = 'none';
-            document.getElementById('rightPartMainBox').className = 'grid';
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                const createBox : HTMLElement| null =  document.getElementById('createBox');
+                if (createBox) {
+                    createBox.className = 'none';
+                }
+                const rightPartMainBox: HTMLElement| null =  document.getElementById('rightPartMainBox');
+                if (rightPartMainBox) {
+                    rightPartMainBox.className = 'grid';
+                }
+            }
         }
+
 
         // кнопка Плюс - Создать
 
         const that: this = this;
         this.buttonElement = document.getElementById('createButton');
-        this.buttonElement.onclick = function () {
-            const inputValue : string| null = document.getElementById('create-input').innerText;
-            that.createCategory(inputValue);
-            that.getCategories();
-            document.getElementById('createBox').className = 'none';
-            document.getElementById('rightPartMainBox').className = 'grid';
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                const createInput : HTMLElement| null =  document.getElementById('create-input');
+                console.log(createInput);
+                if (createInput) {
+                    const inputValue : string = (createInput as HTMLInputElement).value;
+                    console.log('значение поля',inputValue);
+                    that.createCategory(inputValue);
+                    that.getCategories();
+                    const createBox: HTMLElement|null = document.getElementById('createBox');
+                    if (createBox) {
+                        createBox.className = 'none';
+                    }
+
+                    const rightPartMainBox: HTMLElement| null =  document.getElementById('rightPartMainBox');
+                    if (rightPartMainBox) {
+                        rightPartMainBox.className = 'grid';
+                    }
+                }
+            }
         }
+
 
 
         // кнопки Редактировать
@@ -285,8 +325,15 @@ export class Categories {
         for (let i:number = 0; i < this.buttonElement.length; i++) {
             (this.buttonElement[i] as HTMLElement).onclick = function () {
                 that.EditElement = i;
-                document.getElementById('rightPartMainBox').className = 'none';
-                document.getElementById('editBox').className = 'grid';
+                const rightPartMainBox: HTMLElement | null =  document.getElementById('rightPartMainBox');
+                if (rightPartMainBox) {
+                    rightPartMainBox.className = 'none';
+                }
+                const editBox : HTMLElement|null =  document.getElementById('editBox');
+                if (editBox) {
+                    editBox.className = 'grid';
+                }
+
                 if (that.arrayOfBoxes) {
                     const idEditElement: number | null = that.arrayOfBoxes[that.EditElement].id;
                     that.getCategory(idEditElement);
@@ -298,27 +345,49 @@ export class Categories {
         //кнопка Редактировать - Отмена
 
         this.buttonElement = document.getElementById('breakEditButton');
-        this.buttonElement.onclick = function () {
-            that.EditElement = null;
-            document.getElementById('editBox').className = 'none';
-            document.getElementById('rightPartMainBox').className = 'grid';
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                that.EditElement = null;
+                const editBox : HTMLElement | null =  document.getElementById('editBox');
+                if (editBox) {
+                    editBox.className = 'none';
+                }
+                const rightPartMainBox: HTMLElement | null =  document.getElementById('rightPartMainBox');
+                if (rightPartMainBox) {
+                    rightPartMainBox.className = 'grid';
+                }
+            }
         }
+
 
 
         //кнопка Редактировать - Сохранить
 
         this.buttonElement = document.getElementById('editButton');
-        this.buttonElement.onclick = function () {
-            if (that.arrayOfBoxes) {
-                const idEditElement: number = that.arrayOfBoxes[that.EditElement].id;
-                const inputValue: string = document.getElementById('edit-input').innerText;
-                that.putCategory(idEditElement,inputValue);
-                that.getCategories();
-                document.getElementById('editBox').className = 'none';
-                document.getElementById('rightPartMainBox').className = 'grid';
-            }
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                if (that.arrayOfBoxes) {
+                    const idEditElement: number = that.arrayOfBoxes[that.EditElement as number].id;
 
+                    const editInput : HTMLElement| null =  document.getElementById('edit-input');
+                    if (editInput) {
+                        const inputValue: string = (editInput as HTMLInputElement).value;
+                        that.putCategory(idEditElement,inputValue);
+                        that.getCategories();
+
+                        const editBox : HTMLElement | null =  document.getElementById('editBox');
+                        if (editBox) {
+                            editBox.className = 'none';
+                        }
+                        const rightPartMainBox: HTMLElement | null =  document.getElementById('rightPartMainBox');
+                        if (rightPartMainBox) {
+                            rightPartMainBox.className = 'grid';
+                        }
+                    }
+                }
+            }
         }
+
 
         //кнопки popup Удалить
 
@@ -326,34 +395,48 @@ export class Categories {
         for (let i: number = 0; i < this.buttonElement.length; i++) {
             (this.buttonElement[i] as HTMLElement).onclick = function () {
                 that.DeleteElement = i;
-                document.getElementById('popup').classList.remove('popup-close');
-                document.getElementById('popup').classList.add('popup-open');
+                const popup: HTMLElement | null =  document.getElementById('popup');
+                if (popup) {
+                    popup.classList.remove('popup-close');
+                    popup.classList.add('popup-open');
+                }
             }
         }
 
         // кнопка popup Удалить - Не удалять
 
         this.buttonElement = document.getElementById('popupButtonNonDelete');
-        this.buttonElement.onclick = function () {
-            that.DeleteElement = null;
-            document.getElementById('popup').classList.remove('popup-open');
-            document.getElementById('popup').classList.add('popup-close');
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
+                that.DeleteElement = null;
+                const popup: HTMLElement | null =  document.getElementById('popup');
+                if (popup) {
+                    popup.classList.remove('popup-open');
+                    popup.classList.add('popup-close');
+                }
+            }
         }
+
 
         // кнопки  popup Удалить - Да, удалить
 
         this.buttonElement = document.getElementById('popupButtonDelete');
-        this.buttonElement.onclick = function () {
-            that.getCategories();
-            if (that.arrayOfBoxes) {
-                const idDeleteElement: number = that.arrayOfBoxes[that.DeleteElement].id;
-                that.deleteCategory(idDeleteElement);
+        if (this.buttonElement) {
+            this.buttonElement.onclick = function () {
                 that.getCategories();
-                document.getElementById('popup').classList.remove('popup-open');
-                document.getElementById('popup').classList.add('popup-close');
+                if (that.arrayOfBoxes) {
+                    const idDeleteElement: number = that.arrayOfBoxes[that.DeleteElement as number].id;
+                    that.deleteCategory(idDeleteElement);
+                    that.getCategories();
+                    const popup: HTMLElement | null =  document.getElementById('popup');
+                    if (popup) {
+                        popup.classList.remove('popup-open');
+                        popup.classList.add('popup-close');
+                    }
+                }
             }
-
         }
+
 
     }
 

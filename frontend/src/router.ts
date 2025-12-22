@@ -1,5 +1,5 @@
 
-import {Login} from "./components/login";
+import Login from "./components/login";
 import {Main} from "./components/main";
 import {Operations} from "./components/operations";
 import {Categories} from "./components/categories";
